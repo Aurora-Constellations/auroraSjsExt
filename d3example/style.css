@@ -48,6 +48,46 @@ body.vscode-high-contrast[data-aurora-mode="app"] {
   }
 }
 
+/* Calculated score chips in the header: one colour set per level, light then dark */
+body[data-aurora-mode="app"] {
+  --ap-alert-bg: #fdecec;
+  --ap-alert-fg: #a4262c;
+  --ap-alert-border: #f1b5b8;
+  --ap-caution-bg: #fff4d6;
+  --ap-caution-fg: #7a5600;
+  --ap-caution-border: #e9c46a;
+  --ap-routine-bg: #e8f5ee;
+  --ap-routine-fg: #1e6b43;
+  --ap-routine-border: #a9d8bd;
+}
+
+body.vscode-dark[data-aurora-mode="app"],
+body.vscode-high-contrast[data-aurora-mode="app"] {
+  --ap-alert-bg: #3d1f22;
+  --ap-alert-fg: #ffb3b8;
+  --ap-alert-border: #7a3238;
+  --ap-caution-bg: #3d3214;
+  --ap-caution-fg: #f0dca0;
+  --ap-caution-border: #8a6d22;
+  --ap-routine-bg: #17332a;
+  --ap-routine-fg: #9fdcbc;
+  --ap-routine-border: #2f6a4e;
+}
+
+@media (prefers-color-scheme: dark) {
+  body[data-aurora-mode="app"]:not([class*="vscode-"]) {
+    --ap-alert-bg: #3d1f22;
+    --ap-alert-fg: #ffb3b8;
+    --ap-alert-border: #7a3238;
+    --ap-caution-bg: #3d3214;
+    --ap-caution-fg: #f0dca0;
+    --ap-caution-border: #8a6d22;
+    --ap-routine-bg: #17332a;
+    --ap-routine-fg: #9fdcbc;
+    --ap-routine-border: #2f6a4e;
+  }
+}
+
 body[data-aurora-mode="app"] {
   margin: 0;
   padding: 0;
@@ -103,6 +143,69 @@ body[data-aurora-mode="app"] #d3-container {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ap-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.ap-scores:empty {
+  display: none;
+}
+
+.ap-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.ap-score-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ap-score.is-alert {
+  background: var(--ap-alert-bg);
+  color: var(--ap-alert-fg);
+  border-color: var(--ap-alert-border);
+}
+
+.ap-score.is-caution {
+  background: var(--ap-caution-bg);
+  color: var(--ap-caution-fg);
+  border-color: var(--ap-caution-border);
+}
+
+.ap-score.is-routine {
+  background: var(--ap-routine-bg);
+  color: var(--ap-routine-fg);
+  border-color: var(--ap-routine-border);
+}
+
+/* Not calculated: outlined only, so it never reads like a result */
+.ap-score.is-unavailable {
+  background: transparent;
+  color: var(--ap-muted);
+  border-color: var(--ap-border);
+  border-style: dashed;
 }
 
 .ap-app:not(.has-diagram) .ap-controls {

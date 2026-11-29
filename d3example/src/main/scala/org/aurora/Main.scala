@@ -3,7 +3,7 @@ package org.aurora
 import org.scalajs.dom
 import scala.scalajs.js
 
-import org.aurora.visual.d3.{D3AppRenderer, D3Renderer, FilterBanner, toSafeOption}
+import org.aurora.visual.d3.{D3AppRenderer, D3Renderer, FilterBanner, ScoreChips, toSafeOption}
 import org.aurora.sjsast.LHMap
 
 object D3MainObject {
@@ -28,7 +28,7 @@ object D3MainObject {
         if (message.command.asInstanceOf[String] == "updateDiagram") {
 
           val title = message.title.asInstanceOf[js.UndefOr[String]].toSafeOption
-          renderer.render(message.data, title)
+          renderer.render(message.data, title, ScoreChips.fromMessage(message.scores))
         } else if (message.command.asInstanceOf[String] == "filterStatus") {
 
           banner.show(message.text.asInstanceOf[js.UndefOr[String]].toSafeOption)

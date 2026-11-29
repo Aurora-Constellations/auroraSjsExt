@@ -41,9 +41,6 @@ object AuroraTextParser:
   * line follows what is typed.
   */
 object ScoreCodeLens:
-  private val Tooltip =
-    "Calculated by Aurora from the findings in this file. Not part of the record and not saved."
-
   // Last scores per document, kept while a half-typed line does not parse
   private val lastBadges = scala.collection.mutable.Map.empty[String, List[ScoreBadge]]
 
@@ -64,6 +61,12 @@ object ScoreCodeLens:
         println(s"Clinical score line not available: ${e.getMessage}")
         false
 
+  /** The badges as plain objects for a webview message: `{ label, level }`. */
+  def toMessage(badges: List[ScoreBadge]): js.Array[js.Any] =
+    badges.map { badge =>
+      js.Dynamic.literal(label = badge.label, level = badge.level.toString.toLowerCase): js.Any
+    }.toJSArray
+
   private def provide(document: vscode.TextDocument): js.Promise[js.Array[vscode.CodeLens]] =
     val key = document.uri.toString()
     val text = document.getText()
@@ -83,7 +86,7 @@ object ScoreCodeLens:
     val range = new vscode.Range(line, 0, line, 0)
     // An empty command id makes VS Code show the title as plain, unclickable text
     badges.map { badge =>
-      new vscode.CodeLens(range, vscode.Command("", badge.label).setTooltip(Tooltip))
+      new vscode.CodeLens(range, vscode.Command("", badge.label).setTooltip(ScoreDisplay.CalculatedNote))
     }.toJSArray
 
   // The `Clinical:` heading, or the top of the file when there is none

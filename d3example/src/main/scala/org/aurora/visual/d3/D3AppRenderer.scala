@@ -175,6 +175,7 @@ class D3AppRenderer(val containerSelector: String):
                |    <div class="ap-title-wrap">
                |      <span class="ap-eyebrow">Patient</span>
                |      <h1 class="ap-title">No patient selected</h1>
+               |      <div class="ap-scores" role="list" aria-label="Calculated clinical scores"></div>
                |    </div>
                |    <div class="ap-controls" role="toolbar" aria-label="Diagram view">
                |      <button class="ap-btn" data-action="zoomOut" title="Zoom out" aria-label="Zoom out">${icons("zoomOut")}</button>
@@ -389,11 +390,15 @@ class D3AppRenderer(val containerSelector: String):
 
     def render(data: js.Any): Unit = render(data, None)
 
-    def render(data: js.Any, title: Option[String]): Unit = {
+    def render(data: js.Any, title: Option[String]): Unit = render(data, title, Nil)
+
+    def render(data: js.Any, title: Option[String], scores: List[ScoreChips.Chip]): Unit = {
         val s = shell
         val isNewDocument = title.isEmpty || title != currentTitle
         currentTitle = title
         s.title.text(title.getOrElse("Untitled"))
+        // Replaced on every render, so a patient without scoring data shows none
+        s.app.select(".ap-scores").html(ScoreChips.html(scores))
 
         s.linkLayer.selectAll("*").remove()
         s.nodeLayer.selectAll("*").remove()

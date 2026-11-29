@@ -9,6 +9,8 @@ import com.axiom.patienttracker.showPatients
 import com.axiom.billing.showBilling
 import org.aurora.sjsast.*
 import org.aurora.sjsast.scoring.ScoreModuleResolver
+import org.aurora.sjsast.scoring.summary.ScoreDisplay
+import com.axiom.scores.ScoreCodeLens
 import com.axiom.MergePCM.MergePCM.*
 import typings.vscode.mod.TextDocument
 import typings.auroraLangium.distTypesSrcExtensionLangclientconfigMod.LanguageClientConfigSingleton
@@ -98,7 +100,11 @@ object PublishCommands:
 
                   println("D3 transform successful.")
 
-                  d3Manager.updateDiagram(d3Tree.toJS, document.uri)
+                  // Calculated scores for the end-user header, from the same saved file as the diagram
+                  val scores =
+                    Try(ScoreCodeLens.toMessage(ScoreDisplay.badges(PCM(currentPCM)))).getOrElse(js.Array())
+
+                  d3Manager.updateDiagram(d3Tree.toJS, document.uri, scores)
                   showFilters(d3Manager)
 
                 } catch {

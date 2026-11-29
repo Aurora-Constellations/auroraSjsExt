@@ -119,14 +119,16 @@ class D3DiagramManager(extContext: vscode.ExtensionContext, presentationMode: Bo
 		view.foreach(_.description = text.orUndefined)
 	}
 
-	def updateDiagram(data: js.Any, uri: vscode.Uri): Unit = {
+	def updateDiagram(data: js.Any, uri: vscode.Uri, scores: js.Array[js.Any] = js.Array()): Unit = {
 	currentUri = Some(uri)
 	val path = js.Dynamic.global.require("path")
 	val message = js.Dynamic.literal(
 		command = "updateDiagram",
 		data = data,
 		// The patient's name as shown in the end-user diagram header: the file name without its extension
-		title = path.basename(uri.fsPath, path.extname(uri.fsPath))
+		title = path.basename(uri.fsPath, path.extname(uri.fsPath)),
+		// Calculated score chips under that name ({ label, level }); the developer diagram ignores them
+		scores = scores
 	)
 	lastDiagram = Some(message)
 	view.foreach(_.webview.postMessage(message))

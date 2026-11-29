@@ -20,6 +20,10 @@ object ScoreDisplay:
   val GcsName = "GCS"
   val Cha2ds2VascName = "CHA₂DS₂-VASc"
 
+  /** Hover text wherever a badge is shown. */
+  val CalculatedNote =
+    "Calculated by Aurora from the findings in this file. Not part of the record and not saved."
+
   private val Dot = " · "
 
   /** Scores the PCM afresh and words the result; scores with no data at all are left out. */
