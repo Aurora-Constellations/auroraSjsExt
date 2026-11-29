@@ -10,16 +10,29 @@ object GcsScorer:
       status: Option[GcsStatus]
   )
 
-  private val EyeKeys = List("gcs_eye", "glasgow_eye", "gcs_eye_response", "glasgow_coma_scale_eye")
-  private val VerbalKeys = List("gcs_verbal", "glasgow_verbal", "gcs_verbal_response", "glasgow_coma_scale_verbal")
-  private val MotorKeys = List("gcs_motor", "glasgow_motor", "gcs_motor_response", "glasgow_coma_scale_motor")
-  private val TotalKeys = List("gcs_total", "glasgow_total", "glasgow_coma_scale_total")
+  val EyeKeys = List("gcs_eye", "glasgow_eye", "gcs_eye_response", "glasgow_coma_scale_eye")
+  val VerbalKeys = List("gcs_verbal", "glasgow_verbal", "gcs_verbal_response", "glasgow_coma_scale_verbal")
+  val MotorKeys = List("gcs_motor", "glasgow_motor", "gcs_motor_response", "glasgow_coma_scale_motor")
+  val TotalKeys = List("gcs_total", "glasgow_total", "glasgow_coma_scale_total")
+
+  /** What the document says for each component, before any total is worked out. */
+  final case class Components(
+      eye: ComponentResolution[Eye],
+      verbal: ComponentResolution[Verbal],
+      motor: ComponentResolution[Motor],
+      manualTotal: Option[Int]
+  )
+
+  def components(facts: ClinicalFacts): Components =
+    Components(
+      eye = resolveEye(facts),
+      verbal = resolveVerbal(facts),
+      motor = resolveMotor(facts),
+      manualTotal = facts.firstValue(TotalKeys).flatMap(Parsing.parseInt).filter(isValidTotal)
+    )
 
   def compute(facts: ClinicalFacts): Option[Result] =
-    val eye = resolveEye(facts)
-    val verbal = resolveVerbal(facts)
-    val motor = resolveMotor(facts)
-    val manualTotal = facts.firstValue(TotalKeys).flatMap(Parsing.parseInt).filter(isValidTotal)
+    val Components(eye, verbal, motor, manualTotal) = components(facts)
 
     val componentResolutions = List(eye, verbal, motor)
     val hasAnyGcsData =

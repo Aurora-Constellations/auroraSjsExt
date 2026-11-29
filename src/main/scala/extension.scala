@@ -13,7 +13,7 @@ import com.axiom.patienttracker.sendMessageToPatientTracker
 import com.axiom.Narratives.ManageNarratives.getParseNarratives
 import com.axiom.visual.D3DiagramManager
 import com.axiom.patients.PatientsView
-import com.axiom.scores.ScoreCodeLens
+import com.axiom.scores.{ScoreCodeLens, ScoreHover}
 import scala.compiletime.uninitialized
 import org.aurora.visual.d3.D3Renderer
 import org.aurora.sjsast.LHMap
@@ -57,6 +57,8 @@ object AuroraSjsExt {
 
     // Calculated clinical scores above `Clinical:` (both layouts)
     ScoreCodeLens.register(context)
+    // Hovering a score input shows how that score was calculated (both layouts)
+    ScoreHover.register(context)
 
     // End-user layout only: a Patients list replaces the file Explorer
     val patientsView = Option.when(presentationMode)(new PatientsView(context))

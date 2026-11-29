@@ -36,6 +36,40 @@ object AfScorer:
     "pvd"
   )
 
+  /** Every clinical item and issue name this score reads. */
+  val InputNames: Set[String] =
+    (AgeKeys ++ SexKeys ++ DiagnosisKeys ++ HeartFailureKeys ++ HypertensionKeys ++ DiabetesKeys ++
+      PriorStrokeKeys ++ VascularDiseaseKeys).toSet ++
+      DiagnosisIssueNames ++ HeartFailureIssueNames ++ HypertensionIssueNames ++ DiabetesIssueNames ++
+      PriorStrokeIssueNames ++ VascularDiseaseIssueNames
+
+  /** A yes/no input: documented as a clinical item, inferred from an active issue, or unknown. */
+  final case class Finding(present: Option[Boolean], fromIssues: Boolean)
+
+  /** What the document says for each input, before any total is worked out. */
+  final case class Inputs(
+      diagnosis: Finding,
+      age: Option[Int],
+      sex: Option[SexCategory],
+      heartFailure: Finding,
+      hypertension: Finding,
+      diabetes: Finding,
+      priorStroke: Finding,
+      vascularDisease: Finding
+  )
+
+  def inputs(facts: ClinicalFacts): Inputs =
+    Inputs(
+      diagnosis = finding(facts, DiagnosisKeys, DiagnosisIssueNames),
+      age = resolveAge(facts),
+      sex = resolveSex(facts),
+      heartFailure = finding(facts, HeartFailureKeys, HeartFailureIssueNames),
+      hypertension = finding(facts, HypertensionKeys, HypertensionIssueNames),
+      diabetes = finding(facts, DiabetesKeys, DiabetesIssueNames),
+      priorStroke = finding(facts, PriorStrokeKeys, PriorStrokeIssueNames),
+      vascularDisease = finding(facts, VascularDiseaseKeys, VascularDiseaseIssueNames)
+    )
+
   def compute(facts: ClinicalFacts): Option[Result] =
     resolveBoolean(facts, DiagnosisKeys, DiagnosisIssueNames) match
       case Some(true) =>
@@ -92,9 +126,14 @@ object AfScorer:
       keys: List[String],
       issueNames: Set[String]
   ): Option[Boolean] =
-    facts.firstValue(keys).flatMap(Parsing.parseBoolean).orElse {
-      if facts.hasIssue(issueNames) then Some(true) else None
-    }
+    finding(facts, keys, issueNames).present
+
+  // A documented value wins over an issue, so an explicit "absent" overrides an active issue
+  private def finding(facts: ClinicalFacts, keys: List[String], issueNames: Set[String]): Finding =
+    facts.firstValue(keys).flatMap(Parsing.parseBoolean) match
+      case Some(documented) => Finding(Some(documented), fromIssues = false)
+      case None if facts.hasIssue(issueNames) => Finding(Some(true), fromIssues = true)
+      case None => Finding(None, fromIssues = false)
 
   private def boolRiskFactor(
       present: Boolean,
