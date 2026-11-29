@@ -65,6 +65,8 @@
   "editor.stickyScroll.enabled": false,
   "editor.lightbulb.enabled": "off",
   "editor.codeLens": false,
+  // ...except in patient files, where the only lens is the calculated clinical scores line
+  "[aurora]": { "editor.codeLens": true },
   "editor.colorDecorators": false,
   "editor.overviewRulerBorder": false,
   "editor.hideCursorInOverviewRuler": true,
