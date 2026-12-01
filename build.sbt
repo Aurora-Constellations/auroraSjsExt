@@ -209,19 +209,32 @@ lazy val createDirectories = Def.task[Unit] {
 
 // --- Custom Task: Launch VS Code Extension Host Preview ---
 lazy val open = taskKey[Unit]("open vscode")
+
 def openVSCodeTask: Def.Initialize[Task[Unit]] =
-  Def
-    .task[Unit] {
-      val base = baseDirectory.value
-      val log = streams.value.log
+  Def.task[Unit] {
+    val base = baseDirectory.value
+    val log = streams.value.log
 
-      val path = base.getCanonicalPath
-      val isWindows = System.getProperty("os.name").toLowerCase.contains("win")
+    val path = base.getCanonicalPath
+    val workspace = (base / "auroraFiles").getCanonicalPath
 
-      val command = if (isWindows) "code.cmd" else "code"
-      s"$command --extensionDevelopmentPath=$path" ! log
-      ()
-    }
+    val isWindows =
+      System.getProperty("os.name").toLowerCase.contains("win")
+
+    val command = if (isWindows) "code.cmd" else "code"
+
+    log.info(s"Extension path: $path")
+    log.info(s"Workspace path: $workspace")
+
+    Seq(
+      command,
+      "--new-window",
+      s"--extensionDevelopmentPath=$path",
+      workspace
+    ) ! log
+
+    ()
+  }
     //.dependsOn(copyToMedia)
 
 // --- Root Project ---

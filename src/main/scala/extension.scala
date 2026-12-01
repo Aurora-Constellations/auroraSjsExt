@@ -17,6 +17,7 @@ import org.aurora.visual.d3.D3Renderer
 import org.aurora.sjsast.LHMap
 import org.scalajs.dom
 import org.scalajs.dom.Element
+import com.axiom.Commands.CommandMacros
 
 object AuroraSjsExt {
   val langConfig = LanguageClientConfigSingleton.getInstance()
@@ -28,6 +29,8 @@ object AuroraSjsExt {
 
   @JSExportTopLevel("activate")
   def activate(context: vscode.ExtensionContext): Unit = {
+    // this is the command that calls the macro -> function discovery -> command registration
+    CommandMacros.registerAll[String](context, "Hello LAILAAAAA!")
 
     // Extension to open a specific folder, i.e. "auroraFiles"
     val path = js.Dynamic.global.require("path")
@@ -39,6 +42,7 @@ object AuroraSjsExt {
       due to VS Code's security and UX model. But here is an acceptable approach
     */
     vscode.commands.executeCommand("vscode.openFolder", folderUri, false) 
+    
 
     d3Manager = new D3DiagramManager(context)
     context.subscriptions.push(
